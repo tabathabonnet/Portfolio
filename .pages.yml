@@ -430,6 +430,14 @@ content:
     path: content/site.json
     format: json
     fields:
+      - name: header_name
+        label: Titre du header (en gras)
+        description: Le nom affiché en haut à gauche, en gras. Ex. Tabatha
+        type: string
+      - name: header_tagline
+        label: Sous-titre du header (en gris)
+        description: Le texte gris après le tiret. Laisse vide pour ne rien afficher. Ex. Portfolio
+        type: string
       - name: email
         label: Email
         type: string

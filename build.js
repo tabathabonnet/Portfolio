@@ -124,11 +124,13 @@ const head = (title, description) => `<!DOCTYPE html>
 <body>
 `;
 
+let BRAND = { name: 'Tabatha', tagline: 'Portfolio' };
+
 const header = (active) => {
   const cur = (k) => (active === k ? ' aria-current="page"' : '');
   return `<header class="site-header">
   <div class="wrap grid-12">
-    <a class="logo" href="index.html">Tabatha <span>— Portfolio</span></a>
+    <a class="logo" href="index.html">${esc(BRAND.name)}${BRAND.tagline ? ` <span>— ${esc(BRAND.tagline)}</span>` : ''}</a>
     <nav class="main-nav" id="main-nav">
       <a href="index.html"${cur('home')}>Accueil</a>
       <a href="projets.html"${cur('projects')}>Projets</a>
@@ -172,6 +174,11 @@ ${site.tiktok ? `\n      <a href="${esc(site.tiktok)}" target="_blank" rel="noop
 function loadSite() {
   const s = readJSON(path.join(ROOT, 'content', 'site.json'));
   const link = (v) => (v && String(v).trim()) || '#';
+  BRAND = {
+    name: (s.header_name && String(s.header_name).trim()) || 'Tabatha',
+    // Par défaut « Portfolio ». Dès que le titre est rempli dans le CMS, le sous-titre vide reste vide.
+    tagline: (s.header_tagline === undefined && !s.header_name) ? 'Portfolio' : String(s.header_tagline || '').trim(),
+  };
   return {
     email: (s.email || 'hello@tabatha.ch').trim(),
     instagram: link(s.instagram),
