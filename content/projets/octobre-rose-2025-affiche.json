@@ -1,0 +1,24 @@
+{
+  "title": "Octobre Rose 2025 - Affiche",
+  "published": true,
+  "layout": "split",
+  "featured": false,
+  "categories": [
+    "graphisme"
+  ],
+  "discipline": "Graphisme",
+  "year": "2025",
+  "role": "Graphiste",
+  "client": "Carac Rose, Stamm",
+  "cover": "/_img/_img-Projet/couv-caracrose.webp",
+  "cover_vertical": false,
+  "lead": "À l’occasion d’Octobre Rose 2025, j’ai eu l’opportunité de concevoir une affiche pour le restaurant Stamm à Bussigny, en collaboration avec l’association Carac Rose. Ce projet s’inscrivait dans le cadre de la campagne de sensibilisation au cancer du sein.",
+  "blocks": [
+    {
+      "image1": "/_img/2025-CaracRose/affiche-caracrose.webp",
+      "image2": "/_img/2025-CaracRose/mockup-caracrose-3.webp",
+      "ratio": "4-5",
+      "type": "duo"
+    }
+  ]
+}
