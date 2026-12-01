@@ -19,6 +19,19 @@
       "image2": "/_img/2025-CaracRose/mockup-caracrose-3.webp",
       "ratio": "4-5",
       "type": "duo"
+    },
+    {
+      "colors": [
+        "#f7bfd9",
+        "#f499c2",
+        "#000000"
+      ],
+      "type": "palette"
+    },
+    {
+      "image": "/_img/2025-CaracRose/mockup-caracrose-1.webp",
+      "ratio": "16-9",
+      "type": "image"
     }
   ]
 }
