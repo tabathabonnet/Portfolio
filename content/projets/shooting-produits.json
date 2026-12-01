@@ -1,5 +1,5 @@
 {
-  "title": "Shooting produits",
+  "title": "Shooting produits - QoQa",
   "published": true,
   "layout": "photo",
   "featured": false,
@@ -12,16 +12,17 @@
   "client": "QoQa",
   "cover": "/_img/_img-Projet/couv-shootpoduitqoqa.webp",
   "cover_vertical": false,
+  "intro": "Durant mon expérience chez QoQa, j’ai eu l’occasion de réaliser plusieurs shootings produits destinés à mettre en valeur les offres quotidiennes de la plateforme. Ces projets m’ont notamment amenée à travailler dans différents domaines, tels que l’horlogerie, la bijouterie, les accessoires et le prêt-à-porter.",
   "gallery": [
-    "/_img/2024-QoQa_Shooting_Poduits/2024-qoqapoduits-1.webp",
-    "/_img/2024-qoqapoduits-4.webp",
-    "/_img/2024-qoqapoduits-6.webp",
     "/_img/2024-qoqapoduits-7.webp",
     "/_img/2024-qoqapoduits-8.webp",
     "/_img/2024-qoqapoduits-9.webp",
-    "/_img/2024-qoqapoduits-11.webp",
+    "/_img/2024-QoQa_Shooting_Poduits/2024-qoqapoduits-1.webp",
     "/_img/2024-QoQa_Shooting_Poduits/2024-qoqapoduits-10.webp",
     "/_img/2024-QoQa_Shooting_Poduits/2024-qoqapoduits-5.webp",
+    "/_img/2024-qoqapoduits-6.webp",
+    "/_img/2024-qoqapoduits-11.webp",
+    "/_img/2024-qoqapoduits-4.webp",
     "/_img/2024-QoQa_Shooting_Poduits/2024-qoqapoduits-3.webp",
     "/_img/2024-QoQa_Shooting_Poduits/2024-qoqapoduits-2.webp"
   ]
