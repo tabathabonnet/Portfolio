@@ -376,6 +376,11 @@ content:
         label: Grand titre
         description: Une ligne = un retour à la ligne sur le site.
         type: text
+      - name: title_animation
+        label: Animer le grand titre
+        description: Une vague douce passe sur les lettres du titre, en boucle. Décoche pour un titre fixe.
+        type: boolean
+        default: true
       - name: intro
         label: Phrase de présentation
         type: text

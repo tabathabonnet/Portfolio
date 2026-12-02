@@ -893,6 +893,17 @@ function workIndexRows(all) {
 /* ---------- contenu des pages Accueil et À propos ---------- */
 
 // Fiche facultative : si elle manque, on garde un contenu vide plutôt que de planter.
+// Titre d'accueil : chaque lettre est enveloppée pour la vague douce en boucle (désactivable dans le CMS).
+function animatedTitle(text, animate) {
+  const ls = lines(text);
+  if (!animate) return ls.map(esc).join('<br>');
+  let i = 0;
+  const html = ls
+    .map((line) => Array.from(line).map((c) => (c === ' ' ? ' ' : `<span class="ch" style="--i:${i++}">${esc(c)}</span>`)).join(''))
+    .join('<br>');
+  return `<span class="sr-only">${ls.map(esc).join(' ')}</span><span aria-hidden="true">${html}</span>`;
+}
+
 function loadPageData(name) {
   const f = path.join(ROOT, 'content', `${name}.json`);
   if (!fs.existsSync(f)) { warn(`content/${name}.json introuvable : page construite avec un contenu vide.`); return {}; }
@@ -922,7 +933,7 @@ function pageTokens() {
   const photo = about.photo || '';
   checkImage(photo, 'Page À propos (photo)');
   return {
-    '{{home_title}}': lines(home.title).map(esc).join('<br>'),
+    '{{home_title}}': animatedTitle(home.title, home.title_animation !== false),
     '{{home_intro}}': esc(home.intro),
     '{{about_title}}': lines(about.title).map(esc).join('<br>'),
     '{{about_photo}}': esc(normPath(photo)),
