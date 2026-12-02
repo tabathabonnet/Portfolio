@@ -448,6 +448,11 @@ content:
         description: "Image carrée, PNG de préférence (512 × 512 px minimum, au moins 48 × 48). Laisse vide pour garder l'icône par défaut (un T noir)."
         type: image
         media: images
+      - name: share_image
+        label: Image d'aperçu du lien (quand tu partages ton site)
+        description: "Image affichée quand tu envoies le lien (WhatsApp, iMessage, LinkedIn…). Format paysage 1200 × 630 px, en JPG ou PNG (évite le WebP). Laisse vide pour garder l'aperçu de l'accueil."
+        type: image
+        media: images
       - name: email
         label: Email
         type: string

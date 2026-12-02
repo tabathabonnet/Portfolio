@@ -225,6 +225,8 @@ function loadSite() {
     linkedin: link(s.linkedin),
     tiktok: (s.tiktok && String(s.tiktok).trim()) || '',
     favicon: (s.favicon && String(s.favicon).trim()) || '',
+    share_image: (s.share_image && String(s.share_image).trim()) || '',
+    url: ((s.url && String(s.url).trim()) || 'https://tabathabonnet.ch').replace(/\/+$/, ''),
   };
 }
 
@@ -1019,14 +1021,38 @@ function main() {
     );
     faviconTag = '<link rel="icon" type="image/svg+xml" href="favicon.svg">';
   }
-  const withIcon = (html) => html.replace('</head>', `${faviconTag}\n</head>`);
+  // Aperçu quand on partage un lien (WhatsApp, iMessage, LinkedIn, Instagram…) : image choisie dans le CMS,
+  // sinon l'aperçu de l'accueil fourni (_img/_Autre/apercu-partage.jpg).
+  const DEFAULT_SHARE = '_img/_Autre/apercu-partage.jpg';
+  let shareImg = site.share_image && fs.existsSync(diskPath(site.share_image)) ? site.share_image : '';
+  if (site.share_image && !shareImg) warn(`Image d'aperçu introuvable → ${site.share_image} (aperçu par défaut utilisé)`);
+  if (!shareImg && fs.existsSync(path.join(ROOT, DEFAULT_SHARE))) shareImg = DEFAULT_SHARE;
+  const shareUrl = shareImg ? `${site.url}/${normPath(shareImg)}` : '';
+  const withIcon = (html, file = '') => {
+    const grab = (re) => { const m = html.match(re); return m ? m[1] : ''; };
+    const title = grab(/<title>([^<]*)<\/title>/);
+    const desc = grab(/<meta name="description" content="([^"]*)"/);
+    const pageUrl = `${site.url}/${file === 'index.html' ? '' : file}`;
+    const og = [
+      '<meta property="og:type" content="website">',
+      `<meta property="og:site_name" content="${esc(site.header_name || 'Tabatha Bonnet')}">`,
+      `<meta property="og:title" content="${title}">`,
+      desc ? `<meta property="og:description" content="${desc}">` : '',
+      `<meta property="og:url" content="${esc(pageUrl)}">`,
+      shareImg ? `<meta property="og:image" content="${esc(shareUrl)}">` : '',
+      shareImg ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : '',
+      `<meta name="twitter:card" content="${shareImg ? 'summary_large_image' : 'summary'}">`,
+      shareImg ? `<meta name="twitter:image" content="${esc(shareUrl)}">` : '',
+    ].filter(Boolean).join('\n');
+    return html.replace('</head>', `${faviconTag}\n${og}\n</head>`);
+  };
 
-  for (const p of projects) fs.writeFileSync(path.join(OUT, p.file), withIcon(buildProjectPage(p, projects, site)));
-  fs.writeFileSync(path.join(OUT, 'projets.html'), withIcon(buildProjectsIndex(projects, site)));
+  for (const p of projects) fs.writeFileSync(path.join(OUT, p.file), withIcon(buildProjectPage(p, projects, site), p.file));
+  fs.writeFileSync(path.join(OUT, 'projets.html'), withIcon(buildProjectsIndex(projects, site), 'projets.html'));
 
   const pagesDir = path.join(ROOT, 'pages');
   for (const f of fs.readdirSync(pagesDir).filter((x) => x.endsWith('.html'))) {
-    fs.writeFileSync(path.join(OUT, f), withIcon(buildStaticPage(path.join(pagesDir, f), projects, site)));
+    fs.writeFileSync(path.join(OUT, f), withIcon(buildStaticPage(path.join(pagesDir, f), projects, site), f));
   }
 
   for (const f of ['style.css', 'script.js']) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
