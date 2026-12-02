@@ -1032,20 +1032,27 @@ ul { list-style: none; margin: 0; padding: 0; }
 .main-nav a, .main-nav a:visited, .main-nav a:active { color: var(--ink); }
 
 /* ============================================
-   Titre d'accueil : vague douce en boucle
+   Titre d'accueil : les lettres apparaissent une à une, à l'arrivée sur la page
    ============================================ */
-.hero-title .ch {
-  animation: ch-wave 7s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 0.05s);
+.hero-title .wd {
+  display: inline-block;
+  animation: wd-rise 0.9s var(--ease) both;
+  animation-delay: calc(var(--i) * 0.04s + 0.15s);
 }
-@keyframes ch-wave {
-  0%   { opacity: 1; }
-  7%   { opacity: 0.18; }
-  17%  { opacity: 1; }
-  100% { opacity: 1; }
+.hero-title .ch {
+  animation: ch-in 0.5s ease-out both;
+  animation-delay: calc(var(--i) * 0.04s + 0.15s);
+}
+@keyframes ch-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes wd-rise {
+  from { transform: translateY(0.3em); }
+  to   { transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-title .ch { animation: none !important; }
+  .hero-title .wd, .hero-title .ch { animation: none !important; }
 }
 
 /* ============================================
@@ -1063,6 +1070,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   will-change: transform;
 }
 .cursor.on { opacity: 1; }
+.cursor.off { opacity: 0 !important; } /* masqué sur l'aperçu d'image de l'accueil */
 .cursor-dot {
   width: 14px;
   height: 14px;

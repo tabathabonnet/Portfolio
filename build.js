@@ -899,7 +899,18 @@ function animatedTitle(text, animate) {
   if (!animate) return ls.map(esc).join('<br>');
   let i = 0;
   const html = ls
-    .map((line) => Array.from(line).map((c) => (c === ' ' ? ' ' : `<span class="ch" style="--i:${i++}">${esc(c)}</span>`)).join(''))
+    .map((line) =>
+      line
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => {
+          const d = i; // retard du mot = retard de sa première lettre
+          const letters = Array.from(word).map((c) => `<span class="ch" style="--i:${i++}">${esc(c)}</span>`).join('');
+          i++; // petite pause entre les mots
+          return `<span class="wd" style="--i:${d}">${letters}</span>`;
+        })
+        .join(' ')
+    )
     .join('<br>');
   return `<span class="sr-only">${ls.map(esc).join(' ')}</span><span aria-hidden="true">${html}</span>`;
 }

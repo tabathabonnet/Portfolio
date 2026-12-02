@@ -132,7 +132,7 @@ videoFrames.forEach((frame) => {
   if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   const CLICKABLE =
-    "a, button, [role='button'], summary, label, select, input, textarea, .index-row, .filter-btn, .video-play, img[data-zoom]";
+    "a, button, [role='button'], summary, label, select, input, textarea, .filter-btn, .video-play, img[data-zoom]";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const wrap = document.createElement("div");
@@ -171,6 +171,8 @@ videoFrames.forEach((frame) => {
     const t = e.target;
     if (t && t.tagName === "IFRAME") wrap.classList.remove("on"); // dans une vidéo : curseur normal
     else if (shown) wrap.classList.add("on");
+    // sur l'accueil, l'aperçu d'image suit déjà la souris : on masque le point
+    wrap.classList.toggle("off", !!(t && t.closest && t.closest(".index-row, .hover-preview")));
     dot.classList.toggle("grow", !!(t && t.closest && t.closest(CLICKABLE)));
   });
   document.documentElement.addEventListener("mouseleave", () => wrap.classList.remove("on"));
