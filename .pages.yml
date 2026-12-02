@@ -438,6 +438,11 @@ content:
         label: Sous-titre du header (en gris)
         description: Le texte gris après le tiret. Laisse vide pour ne rien afficher. Ex. Portfolio
         type: string
+      - name: favicon
+        label: Favicon (petite icône de l'onglet du navigateur)
+        description: "Image carrée, PNG de préférence (512 × 512 px minimum, au moins 48 × 48). Laisse vide pour garder l'icône par défaut (un T noir)."
+        type: image
+        media: images
       - name: email
         label: Email
         type: string

@@ -32,7 +32,47 @@ const esc = (s) =>
     .replace(/"/g, '&quot;');
 
 // Retire l'éventuel "/" initial et encode les caractères spéciaux (espaces, accents…)
-const normPath = (p) => encodeURI(String(p || '').trim().replace(/^\.?\/+/, ''));
+// Index des fichiers de _img (nom -> chemins), pour retrouver un fichier déplacé dans un autre dossier.
+let _imgIndex = null;
+const imgIndex = () => {
+  if (_imgIndex) return _imgIndex;
+  _imgIndex = new Map();
+  const walk = (dir, rel) => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name.startsWith('.')) continue;
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) walk(path.join(dir, e.name), r);
+      else {
+        const k = e.name.toLowerCase();
+        if (!_imgIndex.has(k)) _imgIndex.set(k, []);
+        _imgIndex.get(k).push(`_img/${r}`);
+      }
+    }
+  };
+  walk(path.join(ROOT, '_img'), '');
+  return _imgIndex;
+};
+
+const _fixed = new Map();
+// Si un fichier de _img n'existe plus à l'endroit indiqué (déplacé dans un sous-dossier, par ex.),
+// on le retrouve par son nom, à condition qu'il n'y en ait qu'un seul.
+function resolveMoved(clean) {
+  if (!/^_img\//.test(clean) || fs.existsSync(path.join(ROOT, clean))) return clean;
+  if (_fixed.has(clean)) return _fixed.get(clean);
+  const hits = imgIndex().get(path.basename(clean).toLowerCase()) || [];
+  const res = hits.length === 1 ? hits[0] : clean;
+  _fixed.set(clean, res);
+  if (res !== clean) warnings.push(`chemin corrigé automatiquement : ${clean} → ${res} (rouvre le fichier dans le CMS et enregistre pour le mettre à jour)`);
+  return res;
+}
+
+const normPath = (p) => {
+  const clean = String(p || '').trim().replace(/^\.?\/+/, '');
+  let dec = clean;
+  try { dec = decodeURI(clean); } catch (e) { /* garde tel quel */ }
+  return encodeURI(resolveMoved(dec));
+};
 const diskPath = (p) => path.join(ROOT, decodeURI(normPath(p)));
 
 const slugify = (s) =>
@@ -184,6 +224,7 @@ function loadSite() {
     instagram: link(s.instagram),
     linkedin: link(s.linkedin),
     tiktok: (s.tiktok && String(s.tiktok).trim()) || '',
+    favicon: (s.favicon && String(s.favicon).trim()) || '',
   };
 }
 
@@ -941,12 +982,29 @@ function main() {
   fs.rmSync(OUT, { recursive: true, force: true });
   fs.mkdirSync(OUT, { recursive: true });
 
-  for (const p of projects) fs.writeFileSync(path.join(OUT, p.file), buildProjectPage(p, projects, site));
-  fs.writeFileSync(path.join(OUT, 'projets.html'), buildProjectsIndex(projects, site));
+  // Favicon : l'image choisie dans le CMS, sinon un « T » noir par défaut.
+  let faviconTag;
+  if (site.favicon && fs.existsSync(diskPath(site.favicon))) {
+    const ext = path.extname(site.favicon).slice(1).toLowerCase();
+    const mime = { svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' }[ext] || 'image/png';
+    faviconTag = `<link rel="icon" type="${mime}" href="${esc(normPath(site.favicon))}">` +
+      (ext === 'png' ? `\n<link rel="apple-touch-icon" href="${esc(normPath(site.favicon))}">` : '');
+  } else {
+    if (site.favicon) warn(`Favicon introuvable → ${site.favicon} (favicon par défaut utilisé)`);
+    fs.writeFileSync(
+      path.join(OUT, 'favicon.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#111"/><rect x="14" y="16" width="36" height="8" fill="#fff"/><rect x="28" y="16" width="8" height="34" fill="#fff"/></svg>\n'
+    );
+    faviconTag = '<link rel="icon" type="image/svg+xml" href="favicon.svg">';
+  }
+  const withIcon = (html) => html.replace('</head>', `${faviconTag}\n</head>`);
+
+  for (const p of projects) fs.writeFileSync(path.join(OUT, p.file), withIcon(buildProjectPage(p, projects, site)));
+  fs.writeFileSync(path.join(OUT, 'projets.html'), withIcon(buildProjectsIndex(projects, site)));
 
   const pagesDir = path.join(ROOT, 'pages');
   for (const f of fs.readdirSync(pagesDir).filter((x) => x.endsWith('.html'))) {
-    fs.writeFileSync(path.join(OUT, f), buildStaticPage(path.join(pagesDir, f), projects, site));
+    fs.writeFileSync(path.join(OUT, f), withIcon(buildStaticPage(path.join(pagesDir, f), projects, site)));
   }
 
   for (const f of ['style.css', 'script.js']) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
