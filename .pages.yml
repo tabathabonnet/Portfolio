@@ -110,6 +110,16 @@ content:
         media: images
         required: true
 
+      - name: theme
+        label: Fond de la page du projet
+        description: "Clair (blanc) par défaut. Choisis Sombre pour afficher ce projet sur fond noir. Les logos à fond transparent restent sur un panneau clair."
+        type: select
+        options:
+          values:
+            - { value: clair, label: Clair }
+            - { value: sombre, label: Sombre }
+        default: clair
+
       - name: cover_vertical
         label: Couverture verticale (portrait)
         description: À cocher seulement pour la mise en page Photo si la couverture est en portrait.
