@@ -1,5 +1,5 @@
 {
-  "title": "QoQa & Qrew – Vidéos promotionnelles",
+  "title": "Vidéos promotionnelles – QoQa & Qrew",
   "published": true,
   "layout": "split",
   "featured": false,
@@ -11,32 +11,37 @@
   "role": "Vidéaste",
   "client": "QoQa, Qrew",
   "cover": "/_img/_img-Projet/couv-videoqoqa.webp",
+  "theme": "sombre",
   "cover_vertical": false,
   "lead": "Durant mes cinq années chez QoQa, j’ai eu l’occasion de participer à la réalisation de nombreux projets vidéo destinés aux différents réseaux sociaux de la plateforme. De la prise de vue au montage, j’ai pu intervenir à chaque étape de la production, aussi bien lors de tournages en studio que sur le terrain, en collaboration avec différents partenaires.",
   "blocks": [
     {
-      "type": "video",
       "url": "https://www.instagram.com/reel/DUc46p1DUNg/?utm_source=ig_web_copy_link&fqnt=NTc4MTIwNjQ2YQ==",
       "vertical": true,
-      "half": true
+      "hide_link": false,
+      "half": true,
+      "type": "video"
     },
     {
-      "type": "video",
       "url": "https://www.instagram.com/reel/Cps1nyWIe41/?utm_source=ig_web_copy_link&xtok=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==",
       "vertical": true,
-      "half": true
+      "hide_link": false,
+      "half": true,
+      "type": "video"
     },
     {
-      "type": "video",
       "url": "https://www.instagram.com/reel/DSUih4mDfz5/?utm_source=ig_web_copy_link&cplk=MzRlODBiNWFlZA==&srtk=MzRlODBiNWFlZA==",
       "vertical": true,
-      "half": true
+      "hide_link": false,
+      "half": true,
+      "type": "video"
     },
     {
-      "type": "video",
       "url": "https://youtube.com/shorts/S0Errr20GFM?feature=share",
       "vertical": true,
-      "half": true
+      "hide_link": false,
+      "half": true,
+      "type": "video"
     }
   ]
 }
