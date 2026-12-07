@@ -149,6 +149,9 @@ const isPortrait = (src) => {
 
 /* ---------- morceaux de page communs ---------- */
 
+// Adresses propres : /projets au lieu de /projets.html (GitHub Pages sert les deux ; l'accueil devient « ./ »)
+const url = (f) => (f === 'index.html' ? './' : f.replace(/\.html$/, ''));
+
 const head = (title, description) => `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -170,12 +173,12 @@ const header = (active) => {
   const cur = (k) => (active === k ? ' aria-current="page"' : '');
   return `<header class="site-header">
   <div class="wrap grid-12">
-    <a class="logo" href="index.html">${esc(BRAND.name)}${BRAND.tagline ? ` <span>— ${esc(BRAND.tagline)}</span>` : ''}</a>
+    <a class="logo" href="./">${esc(BRAND.name)}${BRAND.tagline ? ` <span>— ${esc(BRAND.tagline)}</span>` : ''}</a>
     <nav class="main-nav" id="main-nav">
-      <a href="index.html"${cur('home')}>Accueil</a>
-      <a href="projets.html"${cur('projects')}>Projets</a>
-      <a href="apropos.html"${cur('about')}>À propos</a>
-      <a href="apropos.html#contact">Contact</a>
+      <a href="./"${cur('home')}>Accueil</a>
+      <a href="projets"${cur('projects')}>Projets</a>
+      <a href="apropos"${cur('about')}>À propos</a>
+      <a href="apropos#contact">Contact</a>
     </nav>
     <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
   </div>
@@ -197,9 +200,9 @@ ${site.tiktok ? `\n      <a href="${esc(site.tiktok)}" target="_blank" rel="noop
     </div>
     <div class="footer-col">
       <h3>Site</h3>
-      <a href="index.html">Accueil</a>
-      <a href="projets.html">Projets</a>
-      <a href="apropos.html">À propos</a>
+      <a href="./">Accueil</a>
+      <a href="projets">Projets</a>
+      <a href="apropos">À propos</a>
     </div>
   </div>
 </footer>
@@ -470,7 +473,7 @@ function projectNav(p, all) {
   const next = all.length > 1 ? all[(i + 1) % all.length] : null;
   return `  <div class="wrap">
     <nav class="project-nav">
-      <a href="projets.html">← Retour aux projets</a>${next ? `\n      <a href="${esc(next.file)}">Projet suivant →</a>` : ''}
+      <a href="projets">← Retour aux projets</a>${next ? `\n      <a href="${esc(url(next.file))}">Projet suivant →</a>` : ''}
     </nav>
   </div>
 `;
@@ -804,7 +807,7 @@ ${sideTexts.length ? `
 ${sideTexts.join('\n')}
         </div>
 ` : ''}
-        <a class="side-back" href="projets.html">← Retour aux projets</a>
+        <a class="side-back" href="projets">← Retour aux projets</a>
       </aside>
 
       <div class="split-media">
@@ -834,7 +837,7 @@ function buildProjectPage(p, all, site) {
 function buildProjectsIndex(all, site) {
   const cards = all
     .map(
-      (p) => `      <a class="work-card" href="${esc(p.file)}" data-category="${esc(p.categories.join(' '))}">
+      (p) => `      <a class="work-card" href="${esc(url(p.file))}" data-category="${esc(p.categories.join(' '))}">
         <div class="thumb"><img src="${esc(normPath(p.cover))}" alt="${esc(p.title)}"></div>
         <h3>${esc(p.title)}</h3>
         <span class="meta">${esc(eyebrowOf(p))}</span>
@@ -882,7 +885,7 @@ function workIndexRows(all) {
     .map((p, i) => {
       const thumb = p.home_thumb || p.cover;
       checkImage(thumb, p.title + ' (aperçu accueil)');
-      return `    <a class="index-row" href="${esc(p.file)}" data-thumb="${esc(normPath(thumb))}">
+      return `    <a class="index-row" href="${esc(url(p.file))}" data-thumb="${esc(normPath(thumb))}">
       <span class="index-num">${String(i + 1).padStart(2, '0')}</span>
       <span class="index-name">${esc(p.title)}</span>
       <span class="index-cat">${esc(p.discipline || '')}</span>
@@ -1032,7 +1035,7 @@ function main() {
     const grab = (re) => { const m = html.match(re); return m ? m[1] : ''; };
     const title = grab(/<title>([^<]*)<\/title>/);
     const desc = grab(/<meta name="description" content="([^"]*)"/);
-    const pageUrl = `${site.url}/${file === 'index.html' ? '' : file}`;
+    const pageUrl = `${site.url}/${file === 'index.html' ? '' : url(file)}`;
     const og = [
       '<meta property="og:type" content="website">',
       `<meta property="og:site_name" content="${esc(site.header_name || 'Tabatha Bonnet')}">`,
@@ -1044,7 +1047,7 @@ function main() {
       `<meta name="twitter:card" content="${shareImg ? 'summary_large_image' : 'summary'}">`,
       shareImg ? `<meta name="twitter:image" content="${esc(shareUrl)}">` : '',
     ].filter(Boolean).join('\n');
-    return html.replace('</head>', `${faviconTag}\n${og}\n</head>`);
+    return html.replace('</head>', `${faviconTag}\n<link rel="canonical" href="${esc(pageUrl)}">\n${og}\n</head>`);
   };
 
   for (const p of projects) fs.writeFileSync(path.join(OUT, p.file), withIcon(buildProjectPage(p, projects, site), p.file));
