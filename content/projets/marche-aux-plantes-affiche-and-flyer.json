@@ -11,34 +11,36 @@
   "role": "Graphiste",
   "client": "QG center",
   "cover": "/_img/_img-Projet/couv-marcheauxplantes.webp",
+  "theme": "sombre",
   "cover_vertical": false,
   "home_thumb": "/_img/2026-Marche_aux_Plante/map-impressionaffiche.webp",
   "intro": "En mars 2026, le QG Center de Bussigny a organisé son tout premier marché aux plantes. Dans le cadre de mon apprentissage, j’ai eu l’occasion de concevoir l’ensemble de l’identité visuelle de cet événement, de la création du concept graphique à la réalisation des supports de communication, notamment une affiche et des flyers promotionnels.",
   "lead": "En mars 2026, le QG Center de Bussigny a organisé son tout premier marché aux plantes. Dans le cadre de mon apprentissage, j’ai eu l’occasion de concevoir l’ensemble de l’identité visuelle de cet événement, de la création du concept graphique à la réalisation des supports de communication, notamment une affiche et des flyers promotionnels.",
   "blocks": [
     {
-      "type": "duo",
       "image1": "/_img/2026-Marche_aux_Plante/map-affiche-1.webp",
       "image2": "/_img/2026-Marche_aux_Plante/map-impressionaffiche.webp",
-      "ratio": "4-5"
+      "ratio": "4-5",
+      "type": "duo"
     },
     {
-      "type": "logo",
       "image": "/_img/2026-Marche_aux_Plante/map-logo.svg",
-      "style": "none"
+      "style": "none",
+      "dark_mode": "auto",
+      "type": "logo"
     },
     {
-      "type": "palette",
       "colors": [
         "#a9d598",
         "#4d9529",
         "#000000"
-      ]
+      ],
+      "type": "palette"
     },
     {
-      "type": "image",
       "image": "/_img/2026-Marche_aux_Plante/map-affiche-mockup.webp",
-      "ratio": "4-5"
+      "ratio": "4-5",
+      "type": "image"
     }
   ]
 }
