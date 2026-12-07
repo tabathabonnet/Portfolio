@@ -1165,3 +1165,23 @@ html.lb-lock { overflow: hidden; }
   white-space: nowrap;
   border: 0;
 }
+
+/* ============================================
+   Mode sombre (choisi projet par projet dans le CMS)
+   ============================================ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0d;
+  --bg-alt: #1a1a19;
+  --ink: #f2f2ef;
+  --ink-soft: #9b9b94;
+  --line: #2c2c2a;
+  --invert-bg: #f2f2ef;
+  --invert-ink: #111111;
+}
+html, body, .site-header { transition: background-color 0.3s ease, color 0.3s ease; }
+
+/* Mode sombre : les logos sont dessinés pour un fond clair → ils gardent un panneau clair (ou noir pour la variante « dark ») */
+html[data-theme="dark"] .block-logo { background: #f1f1ee; color: #111; }
+html[data-theme="dark"] .block-logo.dark { background: #1b1b1a; color: #fff; }
+html[data-theme="dark"] .block-logo.ruled { border-color: var(--line); }

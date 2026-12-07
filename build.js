@@ -831,7 +831,7 @@ function buildProjectPage(p, all, site) {
   const desc =
     (p.description && p.description.trim()) ||
     `${p.title} — ${[p.discipline, p.year].filter(Boolean).join(', ')}. Portfolio de Tabatha, interactive media designer.`;
-  return head(`${p.title} — Tabatha`, desc) + '\n' + header('') + '\n' + body + '\n' + footer(site);
+  return (p.theme === 'sombre' ? head(`${p.title} — Tabatha`, desc).replace('<html lang="fr">', '<html lang="fr" data-theme="dark">') : head(`${p.title} — Tabatha`, desc)) + '\n' + header('') + '\n' + body + '\n' + footer(site);
 }
 
 function buildProjectsIndex(all, site) {
