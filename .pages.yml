@@ -214,6 +214,21 @@ content:
                       label: Noir
                     - value: ruled
                       label: Filets haut et bas
+              - name: dark_mode
+                label: Logo en mode sombre
+                description: "Automatique : un logo SVG noir devient blanc sur fond sombre. Choisis « Panneau clair » si le logo doit rester tel quel, sur un panneau clair."
+                type: select
+                default: auto
+                options:
+                  values:
+                    - value: auto
+                      label: Automatique
+                    - value: recolor
+                      label: Noir → blanc (SVG)
+                    - value: panel
+                      label: Panneau clair
+                    - value: none
+                      label: Aucun changement
 
           - name: duo
             label: Deux visuels côte à côte

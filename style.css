@@ -1182,6 +1182,10 @@ html[data-theme="dark"] {
 html, body, .site-header { transition: background-color 0.3s ease, color 0.3s ease; }
 
 /* Mode sombre : les logos sont dessinés pour un fond clair → ils gardent un panneau clair (ou noir pour la variante « dark ») */
-html[data-theme="dark"] .block-logo { background: #f1f1ee; color: #111; }
+/* logo SVG intégré : prend la couleur du texte (noir en clair, blanc en sombre) */
+.block-logo.logo-inline { color: var(--ink); }
+.block-logo.logo-inline svg { fill: currentColor; }
+/* autres logos (images) : panneau clair en mode sombre */
+html[data-theme="dark"] .block-logo.logo-panel { background: #f1f1ee; color: #111; }
 html[data-theme="dark"] .block-logo.dark { background: #1b1b1a; color: #fff; }
 html[data-theme="dark"] .block-logo.ruled { border-color: var(--line); }

@@ -520,6 +520,54 @@ ${projectNav(p, all)}
 const RATIOS = ['16-9', '3-2', '4-3', '4-5', '3-4', '1-1', '9-16'];
 const ratioOf = (r, fallback) => (RATIOS.includes(String(r)) ? String(r) : fallback);
 
+// ----- Logos : adaptation au mode sombre -----
+// Un logo SVG « noir » (sans couleur imposée, ou noir pur) est intégré à la page et prend la couleur du texte :
+// noir sur fond clair, blanc sur fond sombre. Les autres couleurs du logo restent intactes.
+let _logoN = 0;
+const MAX_INLINE_SVG = 150 * 1024;
+function logoInner(b, alt, style) {
+  const src = b.image;
+  const isSvg = /\.svg$/i.test(src);
+  const mode = ['recolor', 'panel', 'none'].includes(b.dark_mode) ? b.dark_mode : 'auto';
+  const f = diskPath(src);
+  const size = isSvg && fs.existsSync(f) ? fs.statSync(f).size : 0;
+  const recolor = isSvg && size > 0 && style !== 'dark' && (mode === 'recolor' || (mode === 'auto' && size <= MAX_INLINE_SVG));
+  const panel = mode === 'panel' || (mode === 'auto' && !recolor && style !== 'dark');
+  const img = `<img src="${esc(normPath(src))}" alt="${esc(alt)}">`;
+  if (!recolor) return { html: img, cls: mode === 'none' ? '' : panel ? ' logo-panel' : '' };
+  try {
+    const n = ++_logoN;
+    let svg = fs.readFileSync(f, 'utf8')
+      .replace(/<\?xml[\s\S]*?\?>/g, '')
+      .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<script[\s\S]*?<\/script>/gi, '')
+      .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '');
+    // ids uniques (plusieurs logos sur la même page)
+    svg = svg
+      .replace(/\bid="([^"]+)"/g, `id="lg${n}-$1"`)
+      .replace(/url\(#([^)]+)\)/g, `url(#lg${n}-$1)`)
+      .replace(/(xlink:href|href)="#([^"]+)"/g, `$1="#lg${n}-$2"`);
+    // noir explicite -> couleur du texte
+    const BLACK = '(?:#000000|#000|#010101|#111111|#111|black|rgb\\(\\s*0\\s*,\\s*0\\s*,\\s*0\\s*\\))';
+    svg = svg
+      .replace(new RegExp(`(fill|stroke)\\s*:\\s*${BLACK}(?![0-9a-f])`, 'gi'), '$1:currentColor')
+      .replace(new RegExp(`(fill|stroke)="${BLACK}"`, 'gi'), '$1="currentColor"');
+    // éléments sans couleur imposée = noir par défaut -> hérite de currentColor
+    svg = svg.replace(/<svg\b([^>]*)>/i, (m, attrs) => {
+      attrs = attrs.replace(/\s(width|height)="[^"]*"/g, '');
+      attrs = /style="/.test(attrs)
+        ? attrs.replace(/style="/, 'style="fill:currentColor;')
+        : `${attrs} style="fill:currentColor;"`;
+      return `<svg${attrs} role="img" aria-label="${esc(alt)}" focusable="false">`;
+    });
+    return { html: svg.trim(), cls: ' logo-inline' };
+  } catch (e) {
+    warn(`Logo ${src} : intégration impossible (${e.message}), image utilisée à la place.`);
+    return { html: img, cls: ' logo-panel' };
+  }
+}
+
 const section = (inner) => `  <section class="block wrap">
     <div class="grid-12">
 ${inner}
@@ -594,9 +642,10 @@ ${paragraphs(b.body, '        ')}
     checkImage(b.image, w);
     if (!b.image) return '';
     const variant = ['tinted', 'dark', 'ruled'].includes(b.style) ? ` ${b.style}` : '';
+    const lg = logoInner(b, b.alt || `Logo ${p.title}`, b.style);
     return section(`      <figure class="media-fig span-12">
-        <div class="block-logo${variant}">
-          <img src="${esc(normPath(b.image))}" alt="${esc(b.alt || `Logo ${p.title}`)}">
+        <div class="block-logo${variant}${lg.cls}">
+          ${lg.html}
         </div>
       </figure>`);
   }
@@ -759,9 +808,10 @@ function renderSplit(p, all) {
         if (b.image) {
           checkImage(b.image, p.title);
           const variant = ['tinted', 'dark', 'ruled'].includes(b.style) ? ` ${b.style}` : '';
+          const lg = logoInner(b, b.alt || `Logo ${p.title}`, b.style);
           figs.push(`        <figure class="full">
-          <div class="block-logo${variant}">
-            <img src="${esc(normPath(b.image))}" alt="${esc(b.alt || `Logo ${p.title}`)}">
+          <div class="block-logo${variant}${lg.cls}">
+            ${lg.html}
           </div>
         </figure>`);
         }
