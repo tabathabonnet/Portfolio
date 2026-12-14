@@ -409,6 +409,10 @@ content:
       - name: intro
         label: Phrase de présentation
         type: text
+      - name: projects_button
+        label: Texte du bouton « tous les projets »
+        description: Bouton sous la liste des travaux sélectionnés. Laisse vide pour « Voir tous les projets ».
+        type: string
 
   # ----------------------------------------------------------
   # PAGE À PROPOS

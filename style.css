@@ -1189,3 +1189,40 @@ html, body, .site-header { transition: background-color 0.3s ease, color 0.3s ea
 html[data-theme="dark"] .block-logo.logo-panel { background: #f1f1ee; color: #111; }
 html[data-theme="dark"] .block-logo.dark { background: #1b1b1a; color: #fff; }
 html[data-theme="dark"] .block-logo.ruled { border-color: var(--line); }
+
+/* ============================================
+   Accueil : bouton vers tous les projets
+   ============================================ */
+.all-projects {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: clamp(28px, 4vw, 48px);
+}
+.btn-all {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 18px 26px 18px 28px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--invert-bg);
+  color: var(--invert-ink);
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease), gap 0.35s var(--ease);
+}
+.btn-all-count {
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.btn-all-arrow { display: inline-block; transition: transform 0.35s var(--ease); }
+.btn-all:hover { background: var(--bg); color: var(--ink); gap: 18px; }
+.btn-all:hover .btn-all-arrow { transform: translateX(6px); }
+.btn-all:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (max-width: 720px) {
+  .all-projects { justify-content: stretch; }
+  .btn-all { width: 100%; justify-content: space-between; }
+}

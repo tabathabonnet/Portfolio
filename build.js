@@ -1029,6 +1029,8 @@ function buildStaticPage(file, all, site) {
     '{{footer}}': footer(site),
     '{{contact_links}}': contactLinks(site),
     '{{work_index}}': workIndexRows(all),
+    '{{projects_button}}': esc((loadPageData('accueil').projects_button || '').trim() || 'Voir tous les projets'),
+    '{{projects_count}}': `${all.length} projet${all.length > 1 ? "s" : ""}`,
   };
   for (const [k, v] of Object.entries(tokens)) html = html.split(k).join(v);
   const left = html.match(/\{\{[^}]+\}\}/g);
