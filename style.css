@@ -1226,3 +1226,7 @@ html[data-theme="dark"] .block-logo.ruled { border-color: var(--line); }
   .all-projects { justify-content: stretch; }
   .btn-all { width: 100%; justify-content: space-between; }
 }
+
+/* Accueil : même espace au-dessus et en dessous du bouton « tous les projets » */
+.work-index:has(.all-projects) { padding-bottom: 0; }
+main:has(.all-projects) + footer { margin-top: clamp(56px, 8vw, 104px); }
