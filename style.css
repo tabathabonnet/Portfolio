@@ -1196,7 +1196,7 @@ html[data-theme="dark"] .block-logo.ruled { border-color: var(--line); }
 .all-projects {
   display: flex;
   justify-content: center;
-  padding-top: clamp(28px, 4vw, 48px);
+  padding-top: clamp(56px, 8vw, 104px);
 }
 .btn-all {
   display: inline-flex;
