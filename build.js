@@ -458,7 +458,6 @@ function metaRow(p) {
 function projectHead(p) {
   return `  <section class="project-head wrap">
     <div class="grid-12">
-      <span class="eyebrow project-eyebrow">${esc(eyebrowOf(p))}</span>
       <h1 class="project-title">${esc(p.title)}</h1>
       <div class="project-meta-row">
 ${metaRow(p)}
@@ -845,7 +844,6 @@ ${frame}${b.caption ? `
     <div class="grid-12">
 
       <aside class="split-side">
-        <span class="eyebrow">${esc(eyebrowOf(p))}</span>
         <h1 class="side-title">${esc(p.title)}</h1>${p.lead && String(p.lead).trim() ? `
         <p class="side-lead">${esc(p.lead)}</p>` : ''}
 
@@ -932,11 +930,10 @@ ${cards}
 function workIndexRows(all) {
   return all
     .filter((p) => p.featured !== false && p.featured !== 'false' && p.featured)
-    .map((p, i) => {
+    .map((p) => {
       const thumb = p.home_thumb || p.cover;
       checkImage(thumb, p.title + ' (aperçu accueil)');
       return `    <a class="index-row" href="${esc(url(p.file))}" data-thumb="${esc(normPath(thumb))}">
-      <span class="index-num">${String(i + 1).padStart(2, '0')}</span>
       <span class="index-name">${esc(p.title)}</span>
       <span class="index-cat">${esc(p.discipline || '')}</span>
       <span class="index-year">${esc(p.year || '')}</span>
@@ -1030,7 +1027,6 @@ function buildStaticPage(file, all, site) {
     '{{contact_links}}': contactLinks(site),
     '{{work_index}}': workIndexRows(all),
     '{{projects_button}}': esc((loadPageData('accueil').projects_button || '').trim() || 'Voir tous les projets'),
-    '{{projects_count}}': `${all.length} projet${all.length > 1 ? "s" : ""}`,
   };
   for (const [k, v] of Object.entries(tokens)) html = html.split(k).join(v);
   const left = html.match(/\{\{[^}]+\}\}/g);
