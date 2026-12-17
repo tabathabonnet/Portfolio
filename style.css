@@ -1214,3 +1214,13 @@ html[data-theme="dark"] .block-logo.ruled { border-color: var(--line); }
 /* Accueil : même espace au-dessus et en dessous du bouton « tous les projets » */
 .work-index:has(.all-projects) { padding-bottom: 0; }
 main:has(.all-projects) + footer { margin-top: clamp(56px, 8vw, 104px); }
+
+/* Accueil (ordinateur) : liste et bouton centrés sur la page, sur 10 colonnes (2 à 11) */
+@media (min-width: 901px) {
+  .work-index .index-row,
+  .work-index .all-projects {
+    width: calc((5 * 100% - var(--gutter)) / 6);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
