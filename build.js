@@ -204,6 +204,7 @@ ${site.tiktok ? `\n      <a href="${esc(site.tiktok)}" target="_blank" rel="noop
       <a href="projets">Projets</a>
       <a href="apropos">À propos</a>
     </div>
+    <p class="footer-legal">© ${new Date().getFullYear()} Tabatha Bonnet — Tous droits réservés. Les images, vidéos et textes de ce site ne peuvent être ni copiés ni réutilisés sans autorisation.</p>
   </div>
 </footer>
 
@@ -293,7 +294,7 @@ const loopCols = (b) => {
 };
 
 const eyebrowOf = (p) => [p.discipline, p.year].filter(Boolean).join(' — ');
-const imgAlt = (p, n) => `${p.title} — image ${n}`;
+const imgAlt = (p, n) => `${p.title} — Tabatha Bonnet (${n})`;
 
 /* ---------- accès réseau à la construction (vignettes, liens TikTok courts) ----------
    Tout est facultatif : si le réseau ne répond pas, le site se construit quand même
@@ -494,7 +495,7 @@ function renderPhoto(p, all) {
 
 ${projectHead(p)}
   <div class="wrap">
-    <div class="project-hero-img${p.cover_vertical ? ' portrait' : ''}"><img src="${esc(normPath(p.cover))}" alt="${esc(p.title)} — image principale" style="width:100%;height:100%;object-fit:cover;"></div>
+    <div class="project-hero-img${p.cover_vertical ? ' portrait' : ''}"><img src="${esc(normPath(p.cover))}" alt="${esc(p.title)} — Tabatha Bonnet" style="width:100%;height:100%;object-fit:cover;"></div>
   </div>
 
   <section class="project-body wrap">
@@ -878,8 +879,8 @@ function buildProjectPage(p, all, site) {
     p.layout === 'blocks' ? renderBlocks(p, all) : p.layout === 'split' ? renderSplit(p, all) : renderPhoto(p, all);
   const desc =
     (p.description && p.description.trim()) ||
-    `${p.title} — ${[p.discipline, p.year].filter(Boolean).join(', ')}. Portfolio de Tabatha, interactive media designer.`;
-  return (p.theme === 'sombre' ? head(`${p.title} — Tabatha`, desc).replace('<html lang="fr">', '<html lang="fr" data-theme="dark">') : head(`${p.title} — Tabatha`, desc)) + '\n' + header('') + '\n' + body + '\n' + footer(site);
+    `${p.title} — ${[p.discipline, p.year].filter(Boolean).join(', ')}. Portfolio de Tabatha Bonnet, interactive media designer à Lausanne.`;
+  return (p.theme === 'sombre' ? head(`${p.title} — Tabatha Bonnet`, desc).replace('<html lang="fr">', '<html lang="fr" data-theme="dark">') : head(`${p.title} — Tabatha Bonnet`, desc)) + '\n' + header('') + '\n' + body + '\n' + footer(site);
 }
 
 function buildProjectsIndex(all, site) {
@@ -893,7 +894,7 @@ function buildProjectsIndex(all, site) {
     )
     .join('\n\n');
   return (
-    head('Projets — Tabatha', 'Index des projets de Tabatha — photo, illustration, graphisme et vidéo.') +
+    head('Projets — Tabatha Bonnet', 'Tous les projets de Tabatha Bonnet, interactive media designer — photographie, illustration, graphisme, motion et vidéo.') +
     '\n' +
     header('projects') +
     `
@@ -1095,7 +1096,28 @@ function main() {
       `<meta name="twitter:card" content="${shareImg ? 'summary_large_image' : 'summary'}">`,
       shareImg ? `<meta name="twitter:image" content="${esc(shareUrl)}">` : '',
     ].filter(Boolean).join('\n');
-    return html.replace('</head>', `${faviconTag}\n<link rel="canonical" href="${esc(pageUrl)}">\n${og}\n</head>`);
+    let ld = '';
+    if (file === 'index.html') {
+      const about = loadPageData('apropos');
+      const photo = about.photo && fs.existsSync(diskPath(about.photo)) ? `${site.url}/${normPath(about.photo)}` : shareUrl;
+      const graph = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebSite', name: 'Tabatha Bonnet', alternateName: 'Tabatha Bonnet — Portfolio', url: `${site.url}/`, inLanguage: 'fr' },
+          {
+            '@type': 'Person',
+            name: 'Tabatha Bonnet',
+            jobTitle: 'Interactive Media Designer',
+            url: `${site.url}/`,
+            ...(photo ? { image: photo } : {}),
+            sameAs: [site.instagram, site.linkedin, site.tiktok].filter(Boolean),
+            address: { '@type': 'PostalAddress', addressLocality: 'Lausanne', addressCountry: 'CH' },
+          },
+        ],
+      };
+      ld = `\n<script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>`;
+    }
+    return html.replace('</head>', `${faviconTag}\n<link rel="canonical" href="${esc(pageUrl)}">\n${og}${ld}\n</head>`);
   };
 
   for (const p of projects) fs.writeFileSync(path.join(OUT, p.file), withIcon(buildProjectPage(p, projects, site), p.file));
@@ -1104,6 +1126,74 @@ function main() {
   const pagesDir = path.join(ROOT, 'pages');
   for (const f of fs.readdirSync(pagesDir).filter((x) => x.endsWith('.html'))) {
     fs.writeFileSync(path.join(OUT, f), withIcon(buildStaticPage(path.join(pagesDir, f), projects, site), f));
+  }
+
+  // ----- Référencement : plan du site, robots, page 404, anciennes adresses -----
+  const xml = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const today = new Date().toISOString().slice(0, 10);
+  const IMG_RE = /\.(webp|jpe?g|png|gif|avif)$/i;
+  const collectImages = (v, out) => {
+    if (typeof v === 'string') { if (IMG_RE.test(v.trim()) && fs.existsSync(diskPath(v))) out.add(normPath(v)); }
+    else if (Array.isArray(v)) v.forEach((x) => collectImages(x, out));
+    else if (v && typeof v === 'object') Object.values(v).forEach((x) => collectImages(x, out));
+  };
+  const urlEntry = (loc, imgs = []) =>
+    `  <url>\n    <loc>${xml(loc)}</loc>\n    <lastmod>${today}</lastmod>\n` +
+    imgs.map((i) => `    <image:image><image:loc>${xml(`${site.url}/${i}`)}</image:loc></image:image>\n`).join('') +
+    '  </url>';
+  const entries = [urlEntry(`${site.url}/`, shareImg ? [normPath(shareImg)] : []), urlEntry(`${site.url}/projets`), urlEntry(`${site.url}/apropos`)];
+  const seen = new Set();
+  for (const p of projects) {
+    const set = new Set();
+    collectImages(p, set);
+    const imgs = Array.from(set).slice(0, 200);
+    imgs.forEach((i) => seen.add(i));
+    entries.push(urlEntry(`${site.url}/${url(p.file)}`, imgs));
+  }
+  fs.writeFileSync(
+    path.join(OUT, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${entries.join('\n')}\n</urlset>\n`
+  );
+  fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+
+  // Page 404 (GitHub Pages l'affiche automatiquement pour toute adresse inconnue)
+  const page404 = head('Page introuvable — Tabatha Bonnet', 'Cette page n’existe pas ou plus.')
+    .replace('<head>', `<head>\n<base href="/">\n<meta name="robots" content="noindex">`)
+    .replace('</head>', `${faviconTag}\n</head>`) +
+    '\n' + header('') + `
+<main>
+  <section class="hero wrap">
+    <div class="grid-12">
+      <h1 class="hero-title">Page introuvable.</h1>
+      <p class="hero-meta">Cette page n’existe plus ou a changé d’adresse. Tu retrouveras mes projets sur la page <a href="projets" class="u">Projets</a>, ou tu peux revenir à l’<a href="./" class="u">accueil</a>.</p>
+    </div>
+  </section>
+</main>
+` + footer(site);
+  fs.writeFileSync(path.join(OUT, '404.html'), page404);
+
+  // Anciennes adresses (ancien site WordPress, etc.) : redirections douces vers la bonne page
+  const redirFile = path.join(ROOT, 'content', 'redirections.json');
+  if (fs.existsSync(redirFile)) {
+    let list = [];
+    try { list = JSON.parse(fs.readFileSync(redirFile, 'utf8')).anciennes_pages || []; } catch (e) { warn(`redirections.json illisible (${e.message})`); }
+    let n = 0;
+    for (const r of list) {
+      const from = String(r.depuis || '').trim().replace(/^https?:\/\/[^/]+/i, '').replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '');
+      if (!from || /[^A-Za-z0-9_\-\/%.]/.test(from) || from.includes('..')) { if (from) warn(`Redirection ignorée (adresse invalide) : ${r.depuis}`); continue; }
+      if (fs.existsSync(path.join(OUT, `${from}.html`)) || from.startsWith('_img')) { warn(`Redirection ignorée (la page existe déjà) : ${from}`); continue; }
+      let to = String(r.vers || '').trim().replace(/^https?:\/\/[^/]+/i, '').replace(/\.html$/i, '');
+      to = to.replace(/^\.?\/+/, '');
+      const target = `${site.url}/${to === 'index' ? '' : to}`;
+      const dir = path.join(OUT, from);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'index.html'),
+        `<!DOCTYPE html>\n<html lang="fr"><head><meta charset="utf-8"><title>Redirection…</title>\n<link rel="canonical" href="${esc(target)}">\n<meta http-equiv="refresh" content="0; url=${esc(target)}">\n<meta name="robots" content="noindex, follow">\n</head><body><p>Cette page a changé d’adresse : <a href="${esc(target)}">${esc(target)}</a></p>\n<script>location.replace(${JSON.stringify(target)});</script></body></html>\n`
+      );
+      n++;
+    }
+    if (n) console.log(`✔ ${n} ancienne(s) adresse(s) redirigée(s)`);
   }
 
   for (const f of ['style.css', 'script.js']) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));

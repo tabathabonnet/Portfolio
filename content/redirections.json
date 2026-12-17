@@ -1,0 +1,20 @@
+{
+  "anciennes_pages": [
+    {
+      "depuis": "mandats",
+      "vers": "projets"
+    },
+    {
+      "depuis": "numerique",
+      "vers": "projets"
+    },
+    {
+      "depuis": "argentique",
+      "vers": "projets"
+    },
+    {
+      "depuis": "accueil",
+      "vers": "./"
+    }
+  ]
+}

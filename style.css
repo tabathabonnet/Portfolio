@@ -1224,3 +1224,13 @@ main:has(.all-projects) + footer { margin-top: clamp(56px, 8vw, 104px); }
     margin-right: auto;
   }
 }
+
+.footer-legal {
+  grid-column: 1 / 13;
+  margin: 0;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}

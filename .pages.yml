@@ -458,6 +458,30 @@ content:
   # ----------------------------------------------------------
   # COORDONNÉES ET RÉSEAUX (pied de page + page À propos)
   # ----------------------------------------------------------
+  # ----------------------------------------------------------
+  # ANCIENNES PAGES (redirections vers le nouveau site)
+  # ----------------------------------------------------------
+  - name: redirections
+    label: Anciennes pages (redirections)
+    type: file
+    path: content/redirections.json
+    format: json
+    fields:
+      - name: anciennes_pages
+        label: Anciennes adresses
+        description: "Pour chaque ancienne adresse de ton ancien site (ex. mandats, ou numerique/photo-1), choisis la page où envoyer les visiteurs (et Google). « vers » : projets, apropos, ./ pour l'accueil, ou projet-martinique."
+        type: object
+        list: true
+        fields:
+          - name: depuis
+            label: Ancienne adresse
+            description: "Juste la fin de l'adresse, sans tabathabonnet.ch. Ex. mandats"
+            type: string
+          - name: vers
+            label: Nouvelle page
+            description: "Ex. projets, apropos, projet-martinique ou ./ pour l'accueil"
+            type: string
+
   - name: site
     label: Coordonnées et réseaux
     type: file
